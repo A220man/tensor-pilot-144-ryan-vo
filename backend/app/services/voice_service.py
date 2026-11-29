@@ -39,15 +39,10 @@ class VoiceService:
         if not src_path.exists():
             raise ValueError(f"Reference audio not found: {src_path}")
 
-        # Generate unique filename
-        ext = src_path.suffix.lower()
-        if ext not in ['.wav', '.mp3', '.flac', '.ogg', '.m4a']:
-            raise ValueError(f"Unsupported audio format: {ext}")
-
-        dest_filename = f"{user.id}_{uuid.uuid4().hex}{ext}"
-        dest_path = self.upload_dir / dest_filename
-
-        shutil.copy2(src_path, dest_path)
+        # Reference audio already saved by save_uploaded_audio; use path directly
+        src_path = Path(profile_data.reference_audio_path)
+        if not src_path.exists():
+            raise ValueError(f"Reference audio not found: {src_path}")
 
         # Get audio duration (mocked)
         duration = profile_data.reference_audio_duration or 10.0
@@ -58,7 +53,7 @@ class VoiceService:
             name=profile_data.name,
             description=profile_data.description,
             language=profile_data.language,
-            reference_audio_path=str(dest_path),
+            reference_audio_path=str(src_path),
             reference_audio_duration=duration,
             reference_text=profile_data.reference_text,
             sample_rate=profile_data.sample_rate,
