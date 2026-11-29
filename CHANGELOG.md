@@ -1,6 +1,13 @@
 # Changelog
 
+## 1.8.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.7.0 — work-in-progress checkpoint
+
+### Fixed
+- Voice service: eliminated redundant file copy in `create_profile`; reference audio path from `save_uploaded_audio` used directly instead of copying to a new location with a different UUID (which left orphaned files)
 
 Partial code published for continued development. Known issues: STATUS.md.
 
