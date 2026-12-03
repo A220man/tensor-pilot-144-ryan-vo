@@ -33,6 +33,7 @@ async def create_voice_profile(
     is_public: bool = Form(False),
     tags: str = Form(""),  # comma-separated
     reference_audio: UploadFile = File(...),
+    reference_audio_duration: Optional[float] = Form(None),
     user: User = Depends(require_operator),
     db: AsyncSession = Depends(get_db),
 ) -> VoiceProfileResponse:
@@ -67,6 +68,7 @@ async def create_voice_profile(
         is_public=is_public,
         tags=tag_list,
         reference_audio_path=audio_path,
+        reference_audio_duration=reference_audio_duration,
     )
 
     profile = await voice_service.create_profile(user, profile_data, db)
