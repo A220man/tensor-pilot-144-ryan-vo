@@ -45,7 +45,7 @@ class VoiceService:
             raise ValueError(f"Reference audio not found: {src_path}")
 
         # Get audio duration (mocked)
-        duration = profile_data.reference_audio_duration or 10.0
+        duration = profile_data.reference_audio_duration if profile_data.reference_audio_duration is not None else 10.0
 
         # Create profile
         profile = VoiceProfile(

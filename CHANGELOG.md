@@ -1,6 +1,15 @@
 # Changelog
 
-## 1.9.0 — work-in-progress checkpoint
+## 1.10.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.9.1 — work-in-progress checkpoint
+### Fixed
+- Voice service: fixed `reference_audio_duration` handling - changed `or 10.0` to `if ... is not None else 10.0` in `backend/app/services/voice_service.py` to correctly handle duration=0 value
+
+
+## 1.9.1 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
 

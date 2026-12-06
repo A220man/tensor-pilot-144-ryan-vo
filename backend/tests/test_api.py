@@ -407,4 +407,77 @@ class TestValidation:
 
 
 
-from app.core.security import create_access_token
+
+
+    @pytest.mark.asyncio
+    async def test_create_voice_duration_edge_cases(self, async_client, auth_headers, tmp_path):
+        """Test voice profile creation with various reference_audio_duration values."""
+        import wave
+        import os
+
+        # Create a temporary WAV file for testing
+        wav_path = tmp_path / "test_reference.wav"
+        with wave.open(str(wav_path), 'w') as wav:
+            wav.setnchannels(1)
+            wav.setsampwidth(2)
+            wav.setframerate(16000)
+            # Write 1 second of silence
+            frames = b'\x00' * (16000 * 2)  # 1 second at 16kHz
+            wav.writeframes(frames)
+
+        # Read the file content
+        with open(wav_path, "rb") as f:
+            file_content = f.read()
+
+        # Test 1: Without reference_audio_duration (should default to 10.0)
+        response = await async_client.post(
+            "/api/v1/voices",
+            files={"reference_audio": ("test_reference.wav", file_content, "audio/wav")},
+            data={
+                "name": "Voice No Duration",
+                "language": "en",
+                "cfg_value": "2.0",
+                "inference_timesteps": "10",
+                "min_len": "2",
+            },
+            headers=auth_headers,
+        )
+        assert response.status_code == 201, f"Expected 201, got {response.status_code}: {response.text}"
+        data = response.json()
+        assert data["reference_audio_duration"] == 10.0, f"Expected 10.0, got {data['reference_audio_duration']}"
+
+        # Test 2: With reference_audio_duration=0 (should store 0, not default to 10.0)
+        response = await async_client.post(
+            "/api/v1/voices",
+            files={"reference_audio": ("test_reference.wav", file_content, "audio/wav")},
+            data={
+                "name": "Voice Zero Duration",
+                "language": "en",
+                "cfg_value": "2.0",
+                "inference_timesteps": "10",
+                "min_len": "2",
+                "reference_audio_duration": "0",
+            },
+            headers=auth_headers,
+        )
+        assert response.status_code == 201, f"Expected 201, got {response.status_code}: {response.text}"
+        data = response.json()
+        assert data["reference_audio_duration"] == 0.0, f"Expected 0.0, got {data['reference_audio_duration']}"
+
+        # Test 3: With reference_audio_duration=5.0 (should store 5.0)
+        response = await async_client.post(
+            "/api/v1/voices",
+            files={"reference_audio": ("test_reference.wav", file_content, "audio/wav")},
+            data={
+                "name": "Voice Five Duration",
+                "language": "en",
+                "cfg_value": "2.0",
+                "inference_timesteps": "10",
+                "min_len": "2",
+                "reference_audio_duration": "5.0",
+            },
+            headers=auth_headers,
+        )
+        assert response.status_code == 201, f"Expected 201, got {response.status_code}: {response.text}"
+        data = response.json()
+        assert data["reference_audio_duration"] == 5.0, f"Expected 5.0, got {data['reference_audio_duration']}"
