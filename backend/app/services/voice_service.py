@@ -192,6 +192,18 @@ class VoiceService:
         if ext not in ['.wav', '.mp3', '.flac', '.ogg', '.m4a']:
             raise ValueError(f"Unsupported audio format: {ext}")
 
+        # Validate WAV content for .wav files
+        if ext == '.wav':
+            import wave
+            try:
+                import io
+                buffer = io.BytesIO(file_content)
+                with wave.open(buffer, 'rb') as wav:
+                    wav.getnchannels()
+                    wav.getframerate()
+            except Exception as e:
+                raise ValueError(f"Invalid WAV file: {e}")
+
         # Generate unique filename
         dest_filename = f"{user.id}_{uuid.uuid4().hex}{ext}"
         dest_path = self.upload_dir / dest_filename
