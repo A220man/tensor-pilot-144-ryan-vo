@@ -51,10 +51,18 @@ async def create_voice_profile(
     if len(file_content) > 50 * 1024 * 1024:  # 50MB
         raise HTTPException(status_code=400, detail="File too large (max 50MB)")
 
-    audio_path = await voice_service.save_uploaded_audio(user, file_content, reference_audio.filename)
+    audio_path, calculated_duration = await voice_service.save_uploaded_audio(user, file_content, reference_audio.filename)
 
     # Parse tags
     tag_list = [t.strip() for t in tags.split(",") if t.strip()] if tags else []
+
+# Priority: explicit form value > calculated from file > default to 10.0
+    if reference_audio_duration is not None:
+        final_duration = reference_audio_duration  # User explicitly provided duration
+    elif calculated_duration is not None:
+        final_duration = calculated_duration  # Calculate from WAV file
+    else:
+        final_duration = 10.0  # Mocked default
 
     # Create profile
     profile_data = VoiceProfileCreate(
@@ -68,7 +76,7 @@ async def create_voice_profile(
         is_public=is_public,
         tags=tag_list,
         reference_audio_path=audio_path,
-        reference_audio_duration=reference_audio_duration,
+        reference_audio_duration=final_duration,
     )
 
     profile = await voice_service.create_profile(user, profile_data, db)

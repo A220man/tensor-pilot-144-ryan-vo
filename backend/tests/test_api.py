@@ -402,6 +402,7 @@ class TestValidation:
         data = response.json()
         assert "id" in data
         assert data["name"] == "Test Voice"
+        assert data["reference_audio_duration"] == 1.0, f"Expected duration 1.0, got {data.get("reference_audio_duration")}"
         assert data["language"] == "en"
         assert "reference_audio_path" in data
 
@@ -444,7 +445,7 @@ class TestValidation:
         )
         assert response.status_code == 201, f"Expected 201, got {response.status_code}: {response.text}"
         data = response.json()
-        assert data["reference_audio_duration"] == 10.0, f"Expected 10.0, got {data['reference_audio_duration']}"
+        assert data["reference_audio_duration"] == 1.0, f"Expected 1.0 (calculated from WAV), got {data.get('reference_audio_duration')}"
 
         # Test 2: With reference_audio_duration=0 (should store 0, not default to 10.0)
         response = await async_client.post(

@@ -185,22 +185,25 @@ class VoiceService:
         user: User,
         file_content: bytes,
         filename: str,
-    ) -> str:
-        """Save uploaded audio file and return path."""
+    ) -> tuple[str, Optional[float]]:
+        """Save uploaded audio file and return path and duration."""
         # Validate extension
         ext = Path(filename).suffix.lower()
         if ext not in ['.wav', '.mp3', '.flac', '.ogg', '.m4a']:
             raise ValueError(f"Unsupported audio format: {ext}")
 
-        # Validate WAV content for .wav files
+        # Validate WAV content for .wav files and get duration
+        duration: Optional[float] = None
         if ext == '.wav':
             import wave
             try:
                 import io
                 buffer = io.BytesIO(file_content)
                 with wave.open(buffer, 'rb') as wav:
-                    wav.getnchannels()
-                    wav.getframerate()
+                    n_channels = wav.getnchannels()
+                    frame_rate = wav.getframerate()
+                    n_frames = wav.getnframes()
+                    duration = n_frames / float(frame_rate * n_channels)
             except Exception as e:
                 raise ValueError(f"Invalid WAV file: {e}")
 
@@ -211,7 +214,7 @@ class VoiceService:
         # Write file
         dest_path.write_bytes(file_content)
 
-        return str(dest_path)
+        return str(dest_path), duration
 
 
 voice_service = VoiceService()
