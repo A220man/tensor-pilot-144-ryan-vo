@@ -34,11 +34,6 @@ class VoiceService:
         db: AsyncSession,
     ) -> VoiceProfileResponse:
         """Create a new voice profile."""
-        # Copy reference audio to upload directory
-        src_path = Path(profile_data.reference_audio_path)
-        if not src_path.exists():
-            raise ValueError(f"Reference audio not found: {src_path}")
-
         # Reference audio already saved by save_uploaded_audio; use path directly
         src_path = Path(profile_data.reference_audio_path)
         if not src_path.exists():

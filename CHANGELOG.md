@@ -1,6 +1,18 @@
 # Changelog
 
+## 1.13.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.12.0 — work-in-progress checkpoint
+
+### Fixed
+- Voice service: removed duplicate reference audio path existence check in `create_profile` method 
+  (`backend/app/services/voice_service.py`). The method had two identical checks; the first had a 
+  misleading "Copy reference audio to upload directory" comment with no copy logic. Now has a single 
+  correct check with comment "Reference audio already saved by save_uploaded_audio; use path directly".
+
+Partial code published for continued development. Known issues: STATUS.md.
 
 Partial code published for continued development. Known issues: STATUS.md.
 
